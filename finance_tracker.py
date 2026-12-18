@@ -1,4 +1,7 @@
-# Import requests to retrieve currency exchange rates
+# Import necessary libraries
+import math 
+from datetime import datetime
+
 import requests
 # Fixed transaction categories
 CATEGORIES = ("Food", "Rent", "Freelance", "Utilities", "Entertainment")
@@ -90,9 +93,9 @@ while True:
         try:
             # Get the transaction details from the user
             amount = float(input("Enter amount: $"))
-            # Validate that the amount is greater than zero
-            if amount <= 0:
-                print("Amount must be greater than zero.")
+            # Make sure the amount is positive and finite
+            if amount <= 0 or not math.isfinite(amount):
+                print("Please enter a valid positive amount.")
                 continue
 
 # Print available categories and get the category from the user
@@ -109,8 +112,19 @@ while True:
             if transaction_type not in ("income", "expense"):
                 print("Invalid transaction type.")
                 continue
-# Get the date of the transaction from the user
+            # Get the transaction date
             date = input("Enter date (YYYY-MM-DD): ").strip()
+
+            # Check if the date is valid
+            try:
+                valid_date = datetime.strptime(date, "%Y-%m-%d")
+
+                if valid_date.strftime("%Y-%m-%d") != date:
+                    raise ValueError
+
+            except ValueError:
+                print("Invalid date. Please use YYYY-MM-DD.")
+                continue
 
 # Create and store the transaction in the budget manager
             transaction = Transaction(amount, category, transaction_type, date)
