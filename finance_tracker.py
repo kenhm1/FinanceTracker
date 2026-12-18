@@ -113,11 +113,31 @@ while True:
     elif choice == "3":
         print(f"Current balance: ${manager.calculate_balance():.2f}")
 
-# Retrieve and display exchange rate data from the API
+# Convert the current balance into another currency
     elif choice == "4":
         data = manager.get_exchange_rates()
-        print(data)
 
+ # Extract exchange rates from the API dictionary
+        rates = data["rates"]
+
+ # Ask the user which currency they want
+        currency = input("Enter currency code (EUR, MXN, GBP, JPY): ").strip().upper()
+
+ # Check if the currency is valid
+        if currency in rates:
+            balance = manager.calculate_balance()
+            exchange_rate = rates[currency]
+
+ # Calculate the converted balance
+            converted_balance = balance * exchange_rate
+
+ # Display the conversion results
+            print(f"Current balance: ${balance:.2f}")
+            print(f"Exchange rate: {exchange_rate}")
+            print(f"Converted balance: {converted_balance:.2f} {currency}")
+
+        else:
+            print("Invalid currency code.")
 # Exit the program
     elif choice == "5":
         print("Thank you for using Personal Finance Tracker!")
