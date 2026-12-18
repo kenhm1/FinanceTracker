@@ -56,6 +56,21 @@ while True:
 
     choice = input("Enter your choice: ").strip()
 
-    if choice == "5":
+    if choice == "1":
+        amount = float(input("Enter amount: $"))
+
+        print("Available categories:", ", ".join(CATEGORIES))
+        category = input("Enter category: ").strip().title()
+
+        transaction_type = input("Income or expense: ").strip().lower()
+
+        date = input("Enter date (YYYY-MM-DD): ").strip()
+
+        transaction = Transaction(amount, category, transaction_type, date)
+        manager.add_transaction(transaction)
+
+        print("Transaction added successfully!")
+
+    elif choice == "5":
         print("Thank you for using Personal Finance Tracker!")
         break
