@@ -44,14 +44,18 @@ class BudgetManager:
             print("Categories used:", ", ".join(sorted(self.unique_categories)))
 
 
-# Testing the program
 manager = BudgetManager()
 
-transaction1 = Transaction(500, "Freelance", "income", "2026-12-08")
-transaction2 = Transaction(50, "Food", "expense", "2026-12-08")
+while True:
+    print("\n===== Personal Finance Tracker =====")
+    print("1. Add a transaction")
+    print("2. View all transactions")
+    print("3. View current balance")
+    print("4. Convert balance to another currency")
+    print("5. Exit")
 
-manager.add_transaction(transaction1)
-manager.add_transaction(transaction2)
+    choice = input("Enter your choice: ").strip()
 
-print(manager.calculate_balance())
-manager.view_transactions()
+    if choice == "5":
+        print("Thank you for using Personal Finance Tracker!")
+        break
