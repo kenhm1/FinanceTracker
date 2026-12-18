@@ -44,17 +44,32 @@ class BudgetManager:
                       f"${transaction.amount:.2f}")
 
             print("Categories used:", ", ".join(sorted(self.unique_categories)))
-# Retrieves exchange rate data from a public API
+    # Retrieves exchange rate data from a public API
     def get_exchange_rates(self):
         url = "https://open.er-api.com/v6/latest/USD"
 
-        # Send a request to the API
-        response = requests.get(url, timeout=10)
+        try:
+ # Send a request to the API
+            response = requests.get(url, timeout=10)
 
-        # Convert the JSON response into a Python dictionary
-        data = response.json()
+ # Check for HTTP errors
+            response.raise_for_status()
 
-        return data
+ # Convert the JSON response into a dictionary
+            data = response.json()
+
+# Check if the API request was successful
+            if isinstance(data, dict) and data.get("result") == "success":
+                if isinstance(data.get("rates"), dict):
+                    return data
+
+            print("Unable to retrieve exchange rates.")
+            return None
+
+ # Handle connection and API errors
+        except requests.exceptions.RequestException:
+            print("Unable to connect to the API.")
+            return None 
 
 
 manager = BudgetManager()
@@ -117,21 +132,25 @@ while True:
     elif choice == "4":
         data = manager.get_exchange_rates()
 
- # Extract exchange rates from the API dictionary
+# Return to the menu if the API request fails
+        if data is None:
+            continue
+
+# Extract exchange rates from the dictionary
         rates = data["rates"]
 
- # Ask the user which currency they want
+# Ask the user which currency they want
         currency = input("Enter currency code (EUR, MXN, GBP, JPY): ").strip().upper()
 
- # Check if the currency is valid
+        # Check if the currency is valid
         if currency in rates:
             balance = manager.calculate_balance()
             exchange_rate = rates[currency]
 
- # Calculate the converted balance
+# Calculate the converted balance
             converted_balance = balance * exchange_rate
 
- # Display the conversion results
+# Display the conversion results
             print(f"Current balance: ${balance:.2f}")
             print(f"Exchange rate: {exchange_rate}")
             print(f"Converted balance: {converted_balance:.2f} {currency}")
