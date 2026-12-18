@@ -1,7 +1,9 @@
+# Import requests to retrieve currency exchange rates
+import requests
 # Fixed transaction categories
 CATEGORIES = ("Food", "Rent", "Freelance", "Utilities", "Entertainment")
 
-
+# Transaction class to represent individual transactions
 class Transaction:
     def __init__(self, amount, category, transaction_type, date):
         self.amount = amount
@@ -9,16 +11,16 @@ class Transaction:
         self.transaction_type = transaction_type
         self.date = date
 
-
+# Budget management class
 class BudgetManager:
     def __init__(self):
         self.transactions = []
         self.unique_categories = set()
-
+# Adds a new transaction to the list and updates unique categories
     def add_transaction(self, transaction):
         self.transactions.append(transaction)
         self.unique_categories.add(transaction.category)
-
+# Calculates the difference between income and expenses
     def calculate_balance(self):
         income = 0
         expenses = 0
@@ -30,7 +32,7 @@ class BudgetManager:
                 expenses += transaction.amount
 
         return income - expenses
-
+# Displays all transactions and the unique categories used
     def view_transactions(self):
         if not self.transactions:
             print("No transactions found.")
@@ -42,10 +44,21 @@ class BudgetManager:
                       f"${transaction.amount:.2f}")
 
             print("Categories used:", ", ".join(sorted(self.unique_categories)))
+# Retrieves exchange rate data from a public API
+    def get_exchange_rates(self):
+        url = "https://open.er-api.com/v6/latest/USD"
+
+        # Send a request to the API
+        response = requests.get(url, timeout=10)
+
+        # Convert the JSON response into a Python dictionary
+        data = response.json()
+
+        return data
 
 
 manager = BudgetManager()
-
+# main menu loop
 while True:
     print("\n===== Personal Finance Tracker =====")
     print("1. Add a transaction")
@@ -54,16 +67,20 @@ while True:
     print("4. Convert balance to another currency")
     print("5. Exit")
 
+# display menu and get user choice
     choice = input("Enter your choice: ").strip()
 
+# add a new transaction
     if choice == "1":
         try:
+            # Get the transaction details from the user
             amount = float(input("Enter amount: $"))
-
+            # Validate that the amount is greater than zero
             if amount <= 0:
                 print("Amount must be greater than zero.")
                 continue
 
+# Print available categories and get the category from the user
             print("Available categories:", ", ".join(CATEGORIES))
             category = input("Enter category: ").strip().title()
 
@@ -71,31 +88,37 @@ while True:
                 print("Invalid category.")
                 continue
 
+# Ask if the transaction is an income or expense
             transaction_type = input("Income or expense: ").strip().lower()
 
             if transaction_type not in ("income", "expense"):
                 print("Invalid transaction type.")
                 continue
-
+# Get the date of the transaction from the user
             date = input("Enter date (YYYY-MM-DD): ").strip()
 
+# Create and store the transaction in the budget manager
             transaction = Transaction(amount, category, transaction_type, date)
             manager.add_transaction(transaction)
 
             print("Transaction added successfully!")
-
+# Handle invalid amount input
         except ValueError:
             print("Invalid amount. Please enter a number.")
 
     elif choice == "2":
         manager.view_transactions()
 
+# Calculate and display the current balance
     elif choice == "3":
         print(f"Current balance: ${manager.calculate_balance():.2f}")
 
+# Retrieve and display exchange rate data from the API
     elif choice == "4":
-        print("Currency conversion coming soon.")
+        data = manager.get_exchange_rates()
+        print(data)
 
+# Exit the program
     elif choice == "5":
         print("Thank you for using Personal Finance Tracker!")
         break
