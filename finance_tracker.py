@@ -57,20 +57,48 @@ while True:
     choice = input("Enter your choice: ").strip()
 
     if choice == "1":
-        amount = float(input("Enter amount: $"))
+        try:
+            amount = float(input("Enter amount: $"))
 
-        print("Available categories:", ", ".join(CATEGORIES))
-        category = input("Enter category: ").strip().title()
+            if amount <= 0:
+                print("Amount must be greater than zero.")
+                continue
 
-        transaction_type = input("Income or expense: ").strip().lower()
+            print("Available categories:", ", ".join(CATEGORIES))
+            category = input("Enter category: ").strip().title()
 
-        date = input("Enter date (YYYY-MM-DD): ").strip()
+            if category not in CATEGORIES:
+                print("Invalid category.")
+                continue
 
-        transaction = Transaction(amount, category, transaction_type, date)
-        manager.add_transaction(transaction)
+            transaction_type = input("Income or expense: ").strip().lower()
 
-        print("Transaction added successfully!")
+            if transaction_type not in ("income", "expense"):
+                print("Invalid transaction type.")
+                continue
+
+            date = input("Enter date (YYYY-MM-DD): ").strip()
+
+            transaction = Transaction(amount, category, transaction_type, date)
+            manager.add_transaction(transaction)
+
+            print("Transaction added successfully!")
+
+        except ValueError:
+            print("Invalid amount. Please enter a number.")
+
+    elif choice == "2":
+        manager.view_transactions()
+
+    elif choice == "3":
+        print(f"Current balance: ${manager.calculate_balance():.2f}")
+
+    elif choice == "4":
+        print("Currency conversion coming soon.")
 
     elif choice == "5":
         print("Thank you for using Personal Finance Tracker!")
         break
+
+    else:
+        print("Invalid choice. Please try again.")
